@@ -250,22 +250,33 @@ function SignupForm({ role, onSubmit, onCancel }) {
   );
 }
 
-function DoctorScene() {
+function DoctorScene({ navigation }) {
   const [isSignup, setSignup] = React.useState(false);
   // where you would call your backend login/register APIs
-  const handleAction = (payload) => {
-    // payload example: {id, password} or {action: 'register', role, payload: {...}}
-    console.log("Doctor action :", payload);
-    if (payload.action === "register") {
-      alert("Doctor registered (mock). Replace with API call.");
-      setSignup(false);
-      return;
+  const handleAction = async (payload) => {
+    try {
+      if (payload.action === "register") {
+        // 🧩 Later: replace with API call for doctor registration
+        console.log("Doctor Register:", payload.payload);
+        alert("Doctor registered (mock)");
+        setSignup(false);
+        return;
+      }
+
+      if (payload.action === "forgot") {
+        // 🧩 Later: replace with Forgot Password API call
+        alert("Password reset flow (mock)");
+        return;
+      }
+
+      // 🧩 LOGIN flow
+      console.log("Doctor Login:", payload);
+      // Example: const res = await loginDoctorAPI(payload.id, payload.password);
+      alert("Doctor login success!");
+      navigation.replace("DoctorDashboard");
+    } catch (err) {
+      alert("Login failed: " + err.message);
     }
-    if (payload.action === "forgot") {
-      alert("Password-reset flow (mock)");
-      return;
-    }
-    alert("Doctor login (mock): " + JSON.stringify(payload));
   };
 
   return (
@@ -310,20 +321,28 @@ function DoctorScene() {
   );
 }
 
-function patientScene() {
+function PatientScene({ navigation }) {
   const [isSignup, setSignup] = React.useState(false);
-  const handleAction = (payload) => {
-    console.log("Patient action:", payload);
-    if (payload.action === "register") {
-      alert("Patient registered (mock). Replace with API call.");
-      setSignup(false);
-      return;
+  const handleAction = async (payload) => {
+    try {
+      if (payload.action === "register") {
+        console.log("Patient Register:", payload.payload);
+        alert("Patient registered (mock)");
+        setSignup(false);
+        return;
+      }
+
+      if (payload.action === "forgot") {
+        alert("Password reset flow (mock)");
+        return;
+      }
+
+      console.log("Patient Login:", payload);
+      alert("Patient login success!");
+      navigation.replace("PatientDashboard");
+    } catch (err) {
+      alert("Login failed: " + err.message);
     }
-    if (payload.action === "forgot") {
-      alert("Password-reset flow (mock)");
-      return;
-    }
-    alert("Patient login (mock): " + JSON.stringify(payload));
   };
 
   return (
@@ -367,16 +386,23 @@ function patientScene() {
     </KeyboardAvoidingView>
   );
 }
-function AdminScene() {
+function AdminScene({ navigation }) {
   // Admin typically will not have sign-up from UI. Keeping signup disabled.
-  const handleAction = (payload) => {
-    console.log("Admin action:", payload);
-    if (payload.action === "forgot") {
-      alert("Admin password-reset flow (mock)");
-      return;
+  const handleAction = async (payload) => {
+    try {
+      if (payload.action === "forgot") {
+        alert("Admin password reset (mock)");
+        return;
+      }
+
+      console.log("Admin Login:", payload);
+      alert("Admin login success!");
+      navigation.replace("AdminDashboard");
+    } catch (err) {
+      alert("Login failed: " + err.message);
     }
-    alert("Admin login (mock): " + JSON.stringify(payload));
   };
+
   return (
     <KeyboardAvoidingView
       style={styles.scene}
@@ -408,7 +434,7 @@ function AdminScene() {
   );
 }
 
-export default function HomeScreen() {
+export default function HomeScreen({ navigation }) {
   const layout = useWindowDimensions();
 
   const [index, setIndex] = React.useState(0);
@@ -418,12 +444,19 @@ export default function HomeScreen() {
     { key: "admin", title: "Admin" },
   ]);
 
-  // Map each tab key to its component
-  const renderScene = SceneMap({
-    doctor: DoctorScene,
-    patient: patientScene,
-    admin: AdminScene,
-  });
+  // ✅ Pass navigation manually to each tab scene
+  const renderScene = ({ route }) => {
+    switch (route.key) {
+      case "doctor":
+        return <DoctorScene navigation={navigation} />;
+      case "patient":
+        return <PatientScene navigation={navigation} />;
+      case "admin":
+        return <AdminScene navigation={navigation} />;
+      default:
+        return null;
+    }
+  };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#f9fbfc" }}>
